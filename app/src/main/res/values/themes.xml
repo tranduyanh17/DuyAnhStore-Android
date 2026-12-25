@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.DuyAnhStore" parent="Theme.AppCompat.Light.DarkActionBar" />
+</resources>
