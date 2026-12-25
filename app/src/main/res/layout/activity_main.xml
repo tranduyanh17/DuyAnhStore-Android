@@ -1,6 +1,3 @@
-cd ~/DuyAnhStore-Android
-cat <<'EOF' > app/src/main/res/layout/activity_main.xml
-<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -17,7 +14,7 @@ cat <<'EOF' > app/src/main/res/layout/activity_main.xml
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Tìm tên hoặc package..."
+            android:hint="Search"
             android:inputType="text"
             android:singleLine="true" />
 
@@ -49,7 +46,7 @@ cat <<'EOF' > app/src/main/res/layout/activity_main.xml
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:text="Chưa tải catalog"
+            android:text="Idle"
             android:textSize="13sp" />
     </LinearLayout>
 
@@ -60,9 +57,3 @@ cat <<'EOF' > app/src/main/res/layout/activity_main.xml
         android:layout_marginTop="8dp"
         android:layout_weight="1" />
 </LinearLayout>
-EOF
-# Kiểm tra byte đầu phải là 3c (tức '<'), không có EF BB BF (BOM)
-head -c 16 app/src/main/res/layout/activity_main.xml | xxd
-git add app/src/main/res/layout/activity_main.xml
-git commit -m "Remove invalid prolog in activity_main.xml"
-git push origin main
