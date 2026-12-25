@@ -1,0 +1,4 @@
+<paths>
+    <cache-path name="apks" path="apks/" />
+    <files-path name="catalog" path="." />
+</paths>
