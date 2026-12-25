@@ -1,4 +1,4 @@
-mkdir -p app/src/main/res/layout
+cd ~/DuyAnhStore-Android
 cat <<'EOF' > app/src/main/res/layout/activity_main.xml
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -61,7 +61,8 @@ cat <<'EOF' > app/src/main/res/layout/activity_main.xml
         android:layout_weight="1" />
 </LinearLayout>
 EOF
-ls -la app/src/main/res/layout/
+# Kiểm tra byte đầu phải là 3c (tức '<'), không có EF BB BF (BOM)
+head -c 16 app/src/main/res/layout/activity_main.xml | xxd
 git add app/src/main/res/layout/activity_main.xml
-git commit -m "Fix activity_main.xml"
+git commit -m "Remove invalid prolog in activity_main.xml"
 git push origin main
