@@ -1,9 +1,14 @@
-name: Build DuyAnhStore APK
+name: Auto Build DuyAnhStore APK
 
 on:
-  workflow_dispatch:
   push:
     branches: [ main ]
+  release:
+    types: [ published ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -16,16 +21,36 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
+      - name: Setup Android SDK (platform-35 & build-tools)
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+        run: |
+          mkdir -p "$ANDROID_HOME"
+          CMDLINE_BIN=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager 2>/dev/null | head -n1 || true)
+          if [ -z "$CMDLINE_BIN" ]; then
+            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdtools.zip
+            mkdir -p "$ANDROID_HOME/cmdline-tools/latest"
+            unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
+            mv /tmp/cmdtools/cmdline-tools/* "$ANDROID_HOME/cmdline-tools/latest/"
+            CMDLINE_BIN="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          yes | "$CMDLINE_BIN" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          "$CMDLINE_BIN" --sdk_root="$ANDROID_HOME" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
-      - name: Generate Gradle wrapper if missing
+      - name: Install Gradle CLI & generate wrapper if missing
         run: |
           if [ ! -f ./gradlew ]; then
+            sudo apt-get update && sudo apt-get install -y gradle
             gradle wrapper --gradle-version 8.9
           fi
           chmod +x ./gradlew
 
       - name: Assemble Debug APK
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
         run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK artifact
@@ -33,3 +58,12 @@ jobs:
         with:
           name: DuyAnhStore-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Publish APK to GitHub Release (apk-latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: DuyAnhStore Latest Debug APK
+          files: app/build/outputs/apk/debug/app-debug.apk
+          make_latest: false
